@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clipboard, Send, Loader2, Wifi, WifiOff, AlertTriangle, Mic, MicOff, Volume2, VolumeX, StopCircle } from 'lucide-react';
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 // Strip markdown/emoji from text before speaking
 function cleanForSpeech(text) {
