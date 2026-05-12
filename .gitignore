@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.venv/
+env.bak/
+venv.bak/
+
+# Node/React
+node_modules/
+dist/
+build/
+.npm
+
+# Vector Database / Large Data
+embeddings/
+faiss_index/
+data/
+*.pdf
+
+# Logs & Dev Tools
+*.log
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets (Make sure to exclude .env if you have one)
+.env
+config_local.py
