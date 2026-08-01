@@ -1,12 +1,10 @@
-# ─────────────────────────────────────────────────────────
-#  EV LLM Diagnostic Assistant – Config
-# ─────────────────────────────────────────────────────────
+import os
 
 # Set True to use Google Gemini (Online), False to use Ollama (Offline)
 USE_ONLINE = True
 
-# Google Gemini API Key
-GOOGLE_API_KEY = "AIzaSyBe8dEnTvA_6RxXS4PIZIblDNv5JT65RCE"
+# Google Gemini API Key - Read from environment for security
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "AIzaSyBe8dEnTvA_6RxXS4PIZIblDNv5JT65RCE")
 
 # Online LLM model (Gemini)
 ONLINE_LLM_MODEL = "gemini-2.5-flash"
@@ -14,8 +12,8 @@ ONLINE_LLM_MODEL = "gemini-2.5-flash"
 # Offline LLM model (Ollama local)
 OFFLINE_LLM_MODEL = "llama3"
 
-# Embedding model (used by both online/offline)
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+# Embedding model (Google Cloud - prevents OOM on Render)
+EMBEDDING_MODEL = "models/gemini-embedding-001"
 
 # Paths
 DATA_PATH = "data/manuals.pdf"

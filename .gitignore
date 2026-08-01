@@ -18,10 +18,10 @@ build/
 .npm
 
 # Vector Database / Large Data
-embeddings/
-faiss_index/
-data/
-*.pdf
+# embeddings/
+# faiss_index/
+# data/
+# *.pdf
 
 # Logs & Dev Tools
 *.log

@@ -6,7 +6,7 @@ import {
   Zap, Server, Brain, SlidersHorizontal, Info
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+import { API_BASE } from '../config';
 
 // ─── Reusable UI ──────────────────────────────────────────────────────────────
 function SectionCard({ icon, title, children }) {
@@ -103,7 +103,7 @@ export default function SystemConfig() {
   const [onlineModel, setOnlineModel] = useState('gemini-2.5-flash');
   const [offlineModel, setOfflineModel] = useState('llama3');
   const [retrievalK, setRetrievalK] = useState(6);
-  const [embeddingModel, setEmbeddingModel] = useState('all-MiniLM-L6-v2');
+  const [embeddingModel, setEmbeddingModel] = useState('models/gemini-embedding-001');
 
   // Voice settings (persisted in localStorage)
   const [voiceEnabled, setVoiceEnabled] = useState(() => localStorage.getItem('ev_voice') !== 'false');
@@ -270,8 +270,8 @@ export default function SystemConfig() {
             label="Embedding Model"
             value={embeddingModel}
             options={[
-              { value: 'all-MiniLM-L6-v2', label: 'all-MiniLM-L6-v2 (Default)' },
-              { value: 'all-mpnet-base-v2', label: 'all-mpnet-base-v2 (Accurate)' },
+              { value: 'models/gemini-embedding-001', label: 'gemini-embedding-001 (Google Cloud)' },
+              { value: 'all-MiniLM-L6-v2', label: 'all-MiniLM-L6-v2 (Local - Warning: OOM risk)' },
             ]}
             onChange={setEmbeddingModel}
           />
@@ -363,7 +363,7 @@ export default function SystemConfig() {
               { label: 'Frontend', val: 'React + Vite' },
               { label: 'Backend', val: 'FastAPI 2.0' },
               { label: 'Vector DB', val: 'FAISS' },
-              { label: 'Embeddings', val: 'HuggingFace' },
+              { label: 'Embeddings', val: 'Google Cloud' },
               { label: 'Voice API', val: 'Web Speech API' },
               { label: 'Animation', val: 'Framer Motion' },
             ].map(({ label, val }) => (

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clipboard, Send, Loader2, Wifi, WifiOff, AlertTriangle, Mic, MicOff, Volume2, VolumeX, StopCircle } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+import { API_BASE } from '../config';
 
 // Strip markdown/emoji from text before speaking
 function cleanForSpeech(text) {
@@ -46,8 +46,8 @@ export default function DiagnosticTerminal() {
   // Voice states
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [speechSupported] = useState(() => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+  const [voiceEnabled, setVoiceEnabled] = useState(() => localStorage.getItem('ev_voice') !== 'false');
+  const [speechSupported] = useState(() => 'speechSynthesis' in window);
 
   const chatEndRef = useRef(null);
   const recognitionRef = useRef(null);
@@ -69,12 +69,24 @@ export default function DiagnosticTerminal() {
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(cleanForSpeech(text));
-    utter.rate = 1.0;
-    utter.pitch = 1.0;
-    utter.lang = 'en-US';
+    
+    // Load persisted settings from System Config
+    utter.rate = Number(localStorage.getItem('ev_voice_rate') || 1.0);
+    utter.pitch = Number(localStorage.getItem('ev_voice_pitch') || 1.0);
+    utter.lang = localStorage.getItem('ev_voice_lang') || 'en-US';
+    
     const voices = window.speechSynthesis.getVoices();
-    const preferred = voices.find(v => v.name.toLowerCase().includes('google') && v.lang === 'en-US');
-    if (preferred) utter.voice = preferred;
+    const voiceName = localStorage.getItem('ev_voice_name');
+    const selectedVoice = voices.find(v => v.name === voiceName);
+    
+    if (selectedVoice) {
+      utter.voice = selectedVoice;
+    } else {
+      // Fallback to Google voice if available
+      const preferred = voices.find(v => v.name.toLowerCase().includes('google') && v.lang === utter.lang);
+      if (preferred) utter.voice = preferred;
+    }
+
     utter.onstart = () => setIsSpeaking(true);
     utter.onend = () => setIsSpeaking(false);
     utter.onerror = () => setIsSpeaking(false);

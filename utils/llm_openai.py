@@ -19,13 +19,11 @@ def generate_answer_with_fallback(query: str, docs: list) -> tuple[str, list[str
     Tries multiple models in a fallback chain.
     """
     models_to_try = [
-        ONLINE_LLM_MODEL,         # First choice (e.g. gemini-2.5-flash if set)
-        "gemini-2.5-flash",       # Standard 2.5
-        "gemini-3.1-flash-live",  # Futuristic 3.1
-        "gemini-2.0-flash",       # Standard 2.0
-        "gemini-1.5-flash",       # Standard 1.5
-        "gemini-1.5-flash-8b",    # Lightweight 1.5
-        "gemini-pro",             # Legacy 1.0 Pro
+        ONLINE_LLM_MODEL,         # User configured default
+        "gemini-2.0-flash",       # Stable 2.0
+        "gemini-1.5-flash",       # Stable 1.5
+        "gemini-1.5-flash-8b",    # Ultra-light 1.5
+        "gemini-pro",             # Pro 1.0
     ]
 
     last_error = None
