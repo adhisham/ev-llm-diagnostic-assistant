@@ -59,7 +59,7 @@ npm run dev
 
 ### Vercel (Frontend)
 - Set `VITE_API_URL` to your Render service URL.
-- The `vercel.json` ensures the `frontend` directory is correctly built.
+- The `vercel.json` ensures the `frontend` directory  is correctly built.
 
 ## 🛡️ Safety Warning
 This tool is for diagnostic assistance only. Always follow high-voltage (HV) safety protocols, wear appropriate PPE, and consult official OEM service manuals before performing physical repairs on any electric vehicle.
