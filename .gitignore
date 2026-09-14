@@ -32,3 +32,5 @@ build/
 # Secrets (Make sure to exclude .env if you have one)
 .env
 config_local.py
+
+.vercel
