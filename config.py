@@ -1,13 +1,16 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Set True to use Google Gemini (Online), False to use Ollama (Offline)
 USE_ONLINE = True
 
 # Google Gemini API Key - Read from environment for security
-GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "AIzaSyBe8dEnTvA_6RxXS4PIZIblDNv5JT65RCE")
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 
 # Online LLM model (Gemini)
-ONLINE_LLM_MODEL = "gemini-2.5-flash"
+ONLINE_LLM_MODEL = "gemini-1.5-flash"
 
 # Offline LLM model (Ollama local)
 OFFLINE_LLM_MODEL = "llama3"

@@ -33,7 +33,7 @@ def generate_answer_with_fallback(query: str, docs: list) -> tuple[str, list[str
             llm = load_llm(model)
             return generate_answer(llm, query, docs)
         except Exception as e:
-            print(f"[LLM]   → Model {model} failed: {e}")
+            print(f"[LLM]   -> Model {model} failed: {e}")
             last_error = e
             continue
 

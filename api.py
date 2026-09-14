@@ -1,9 +1,9 @@
 """
 api.py – FastAPI backend for EV LLM Diagnostic Assistant
 Exposes:
-  POST /api/diagnose       → RAG-powered AI diagnostic answer
-  GET  /api/telemetry      → Real-time fleet telemetry simulation
-  GET  /api/health         → Health check + mode indicator
+  POST /api/diagnose       -> RAG-powered AI diagnostic answer
+  GET  /api/telemetry      -> Real-time fleet telemetry simulation
+  GET  /api/health         -> Health check + mode indicator
 """
 
 import os
@@ -63,20 +63,29 @@ async def startup():
     db_index_file = os.path.join(DB_PATH, "index.faiss")
     if os.path.exists(db_index_file):
         print(f"[STARTUP] Loading FAISS vector store from: {DB_PATH}")
-        _db = load_vectorstore(DB_PATH, _embeddings)
-        _db_available = True
-        print("[STARTUP] [OK] Vector store loaded.")
+        try:
+            _db = load_vectorstore(DB_PATH, _embeddings)
+            _db_available = True
+            print("[STARTUP] [OK] Vector store loaded.")
+        except Exception as e:
+            err = str(e).encode("ascii", errors="backslashreplace").decode("ascii")
+            print(f"[STARTUP] [WARN] Could not load vector store: {err}")
+            _db_available = False
     else:
         print("[STARTUP] [WARN] Vector store not found. Run `python ingest.py` first.")
         _db_available = False
 
     print(f"[STARTUP] Mode: {'ONLINE (Gemini)' if USE_ONLINE else 'OFFLINE (Ollama)'}")
-    if USE_ONLINE:
-        from utils.llm_openai import load_llm
-    else:
-        from utils.llm_ollama import load_llm
-    _llm = load_llm()
-    print("[STARTUP] [OK] LLM loaded.")
+    try:
+        if USE_ONLINE:
+            from utils.llm_openai import load_llm
+        else:
+            from utils.llm_ollama import load_llm
+        _llm = load_llm()
+        print("[STARTUP] [OK] LLM loaded.")
+    except Exception as e:
+        err = str(e).encode("ascii", errors="backslashreplace").decode("ascii")
+        print(f"[STARTUP] [WARN] Could not pre-load LLM: {err}")
 
 
 # ─── Request / Response models ────────────────────────────────────────────────
@@ -116,7 +125,8 @@ async def diagnose(req: DiagnoseRequest):
             docs = retrieve_docs(_db, query, k=RETRIEVAL_K)
             db_used = True
         except Exception as e:
-            print(f"[WARN] Retrieval failed: {e}")
+            err = str(e).encode("ascii", errors="backslashreplace").decode("ascii")
+            print(f"[WARN] Retrieval failed: {err}")
 
     # Load the right LLM and generate answer
     try:
@@ -131,20 +141,28 @@ async def diagnose(req: DiagnoseRequest):
             model_name = OFFLINE_LLM_MODEL
 
     except Exception as e:
-        print(f"[RECOVERY] LLM System Exhausted: {e}")
+        err_msg = str(e).encode("ascii", errors="backslashreplace").decode("ascii")
+        print(f"[RECOVERY] LLM System Exhausted or Unavailable: {err_msg}")
         # If the LLM is down, but we HAVE retrieved documents, return the most accurate chunk directly.
         if docs:
             top_doc = docs[0]
             answer = (
-                f"**[EXPERT RECOVERY MODE]:** LLM API Quota Exhausted.\n\n"
-                f"Directly retrieving the most relevant documentation for your query:\n\n"
+                f"**[EXPERT RECOVERY MODE]:** LLM Service Unavailable or Quota Exhausted.\n\n"
+                f"Directly retrieving the most relevant technical documentation for your query:\n\n"
                 f"{top_doc.page_content}\n\n"
-                f"Please try again when the API quota resets or use the Offline toggle."
+                f"*(Note: {err_msg})*\n\n"
+                f"Please update your GOOGLE_API_KEY environment variable or switch to Offline Mode."
             )
             sources = [f"{top_doc.metadata.get('source', 'OEM Manual')} (Page {top_doc.metadata.get('page', '?')})"]
             model_name = "RAG Index (Direct Retrieval)"
         else:
-            raise HTTPException(status_code=500, detail=f"Total system failure: {str(e)}")
+            answer = (
+                f"**[SYSTEM NOTICE]:** Online LLM Service Unavailable.\n\n"
+                f"Error details: {err_msg}\n\n"
+                f"Please verify your `GOOGLE_API_KEY` in environment variables or `config.py` and restart the backend service."
+            )
+            sources = ["System Diagnostics"]
+            model_name = "System Fallback Engine"
 
     return DiagnoseResponse(
         answer=answer,
