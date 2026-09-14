@@ -7,8 +7,11 @@ os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
 
 
 def load_llm(model_name=ONLINE_LLM_MODEL):
+    if not GOOGLE_API_KEY or not GOOGLE_API_KEY.strip():
+        raise ValueError("GOOGLE_API_KEY is not configured in .env or environment variables.")
     return ChatGoogleGenerativeAI(
         model=model_name,
+        google_api_key=GOOGLE_API_KEY,
         temperature=0.2,
         max_output_tokens=4096,
     )

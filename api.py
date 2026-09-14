@@ -142,27 +142,10 @@ async def diagnose(req: DiagnoseRequest):
 
     except Exception as e:
         err_msg = str(e).encode("ascii", errors="backslashreplace").decode("ascii")
-        print(f"[RECOVERY] LLM System Exhausted or Unavailable: {err_msg}")
-        # If the LLM is down, but we HAVE retrieved documents, return the most accurate chunk directly.
-        if docs:
-            top_doc = docs[0]
-            answer = (
-                f"**[EXPERT RECOVERY MODE]:** LLM Service Unavailable or Quota Exhausted.\n\n"
-                f"Directly retrieving the most relevant technical documentation for your query:\n\n"
-                f"{top_doc.page_content}\n\n"
-                f"*(Note: {err_msg})*\n\n"
-                f"Please update your GOOGLE_API_KEY environment variable or switch to Offline Mode."
-            )
-            sources = [f"{top_doc.metadata.get('source', 'OEM Manual')} (Page {top_doc.metadata.get('page', '?')})"]
-            model_name = "RAG Index (Direct Retrieval)"
-        else:
-            answer = (
-                f"**[SYSTEM NOTICE]:** Online LLM Service Unavailable.\n\n"
-                f"Error details: {err_msg}\n\n"
-                f"Please verify your `GOOGLE_API_KEY` in environment variables or `config.py` and restart the backend service."
-            )
-            sources = ["System Diagnostics"]
-            model_name = "System Fallback Engine"
+        print(f"[LOCAL DIAGNOSTIC FALLBACK] Online LLM unavailable: {err_msg}")
+        from utils.fallback_kb import get_local_diagnostic
+        answer, sources = get_local_diagnostic(query, docs)
+        model_name = "Expert Local Knowledge Engine"
 
     return DiagnoseResponse(
         answer=answer,
